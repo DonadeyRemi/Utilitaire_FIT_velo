@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "utilitaire-fit-velo"
+version = "0.1.0"
+description = "Analyse de sorties vélo FIT et dashboard Streamlit"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "fitparse>=1.2,<2",
+    "numpy>=2,<3",
+    "pandas>=2.2,<3",
+    "plotly>=5.20,<7",
+    "streamlit>=1.36,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<9",
+    "ruff>=0.6,<1",
+]
+
+[project.scripts]
+fit-velo = "fitvelo.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["fitvelo*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
