@@ -264,7 +264,7 @@ def _estimated_energy_j(regular: pd.DataFrame, settings: RideSettings) -> float 
     return energy_j if used_intervals else None
 
 
-def _difficulty_label(tss: float | None) -> str | None:
+def difficulty_label(tss: float | None) -> str | None:
     if tss is None:
         return None
     if tss < 50:
@@ -369,7 +369,7 @@ def analyze_ride(samples: pd.DataFrame, settings: RideSettings | None = None) ->
         "normalized_power_w": normalized_power,
         "intensity_factor": intensity_factor,
         "tss": tss,
-        "difficulty": _difficulty_label(tss),
+        "difficulty": difficulty_label(tss),
         "power_recorded_s": power_recorded_s,
         "power_coverage_ratio": power_coverage,
         "energy_source": energy_source,
