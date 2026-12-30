@@ -6,33 +6,16 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from fitvelo.metrics import RideSettings, analyze_ride
+from fitvelo.metrics import analyze_ride
 from fitvelo.parser import parse_fit
+from fitvelo.web import format_duration as _duration
+from fitvelo.web import format_number as _number
+from fitvelo.web import settings_sidebar
 
 
 @st.cache_data(show_spinner=False)
 def load_fit(content: bytes) -> pd.DataFrame:
     return parse_fit(io.BytesIO(content))
-
-
-def _number(value, digits: int = 1, unit: str = "") -> str:
-    if value is None:
-        return "—"
-    suffix = f" {unit}" if unit else ""
-    return f"{value:.{digits}f}{suffix}"
-
-
-def _duration(seconds) -> str:
-    if seconds is None:
-        return "—"
-    total_seconds = int(round(seconds))
-    hours, remainder = divmod(total_seconds, 3600)
-    minutes, secs = divmod(remainder, 60)
-    if hours:
-        return f"{hours} h {minutes:02d} min"
-    if minutes:
-        return f"{minutes} min {secs:02d} s"
-    return f"{secs} s"
 
 
 def _line_chart(data: pd.DataFrame, column: str, title: str, y_title: str):
@@ -54,25 +37,7 @@ st.set_page_config(page_title="Utilitaire FIT vélo", page_icon="🚴", layout="
 st.title("Utilitaire FIT vélo")
 st.caption("Importez une sortie `.fit` pour analyser vos performances et votre charge de travail.")
 
-with st.sidebar:
-    st.header("Paramètres physiologiques")
-    ftp = st.number_input("FTP (W)", min_value=50, max_value=500, value=200, step=5)
-    weight = st.number_input(
-        "Poids total cycliste + vélo (kg)", min_value=30.0, max_value=150.0, value=75.0, step=0.5
-    )
-    resting_hr = st.number_input(
-        "Fréquence cardiaque de repos (bpm)", min_value=30, max_value=120, value=60
-    )
-    max_hr = st.number_input(
-        "Fréquence cardiaque maximale (bpm)", min_value=120, max_value=220, value=190
-    )
-    efficiency = st.slider(
-        "Rendement métabolique", min_value=0.15, max_value=0.35, value=0.24, step=0.01
-    )
-    st.caption(
-        "Le poids total sert à l’estimation de l’énergie si aucun capteur de puissance "
-        "n’est disponible."
-    )
+settings = settings_sidebar()
 
 uploaded = st.file_uploader("Fichier de sortie FIT", type=["fit"])
 if uploaded is None:
@@ -81,13 +46,6 @@ if uploaded is None:
 
 try:
     samples = load_fit(uploaded.getvalue())
-    settings = RideSettings(
-        ftp_w=float(ftp),
-        weight_kg=float(weight),
-        resting_hr_bpm=float(resting_hr),
-        max_hr_bpm=float(max_hr),
-        metabolic_efficiency=float(efficiency),
-    )
     analysis = analyze_ride(samples, settings)
 except Exception as error:
     st.error(f"Impossible d’analyser ce fichier : {error}")
